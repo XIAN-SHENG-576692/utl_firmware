@@ -7,9 +7,10 @@ extern "C"
 
 #include "gpio_debounce.h"
 
-extern const struct gpio_dt_spec ad5940_gpio7;
+extern gpio_debounce_ctx_t ad5940_gpio0_ctx;
+extern const struct gpio_dt_spec ad5940_gpio0_dt;
 
-extern gpio_debounce_ctx_t ad5940_gpio7_ctx;
+extern const struct gpio_dt_spec ad5940_reset_dt;
 
 #ifdef __cplusplus
 }

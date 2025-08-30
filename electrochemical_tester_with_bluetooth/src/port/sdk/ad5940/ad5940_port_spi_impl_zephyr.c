@@ -7,61 +7,58 @@
 
 #include "spi.h"
 
-static const struct spi_config spi_1_cfg = {
-	.operation = 
-		SPI_OP_MODE_MASTER
-		| SPI_WORD_SET(8)
-		| SPI_TRANSFER_MSB,
-	.frequency = 6400000,
-	.slave = SPI_OP_MODE_MASTER,
-};
-static struct k_poll_signal spi_1_done_sig = K_POLL_SIGNAL_INITIALIZER(spi_1_done_sig);
+const struct spi_config *_spi_cfg;
+struct k_poll_signal *_spi_done_sig;
+const struct device *_spi_device;
+const struct gpio_dt_spec *_spi_cs;
 
-static const struct device *const spi_1_device = DEVICE_DT_GET(
-	DT_NODELABEL(spi1)
-);
-
-static const struct gpio_dt_spec spi_1_cs = GPIO_DT_SPEC_GET(
-	ZEPHYR_USER_PATH, 
-	ad5940_cs_gpios
-);
-
-int AD5940_spi_impl_zephyr_init(void)
+int AD5940_spi_impl_zephyr_init(
+    const struct spi_config *const spi_cfg,
+    struct k_poll_signal *const spi_done_sig,
+    const struct device *const spi_device,
+    const struct gpio_dt_spec *const spi_cs
+)
 {
     int err = 0;
 
-	err = z_impl_spi_device_init(spi_1_device);
+	err = z_impl_spi_device_init(spi_device);
 	if(err)
 	{
 		return err;
 	}
-	err = z_impl_spi_cs_init(&spi_1_cs);
+	_spi_device = spi_device;
+
+	err = z_impl_spi_cs_init(spi_cs);
 	if(err)
 	{
 		return err;
 	}
+	_spi_cs = spi_cs;
+
+	_spi_cfg = spi_cfg;
+	_spi_done_sig = spi_done_sig;
 
     return err;
 }
 
 void AD5940_CsSet(void)
 {
-    z_impl_spi_cs_select(&spi_1_cs, true);
+    z_impl_spi_cs_select(_spi_cs, true);
 	return;
 }
 
 void AD5940_CsClr(void)
 {
-    z_impl_spi_cs_select(&spi_1_cs, false);
+    z_impl_spi_cs_select(_spi_cs, false);
 	return;
 }
 
 void AD5940_ReadWriteNBytes(unsigned char *pSendBuffer, unsigned char *pRecvBuff, unsigned long length)
 {
 	z_impl_spi_transfer(
-		spi_1_device,
-		&spi_1_cfg, 
-		&spi_1_done_sig, 
+		_spi_device,
+		_spi_cfg, 
+		_spi_done_sig, 
 		pSendBuffer,
 		pRecvBuff,
 		length

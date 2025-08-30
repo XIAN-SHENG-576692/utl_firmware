@@ -1,0 +1,26 @@
+/ {
+	zephyr,user {
+		ad5940-gpio7-gpios = <&gpio0 4 0>;
+		ad5940-cs-gpios = <&gpio0 14 0>;
+		pump-gpios = <&gpio0 31 0>;
+		fan-gpios = <&gpio0 29 0>;
+		solenoid-valve-gpios = <&gpio0 2 0>;
+	};
+};
+
+&spi1_default {
+	group1 {
+		psels = <NRF_PSEL(SPIM_SCK, 0, 6)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 15)>,
+				<NRF_PSEL(SPIM_MISO, 0, 7)>;
+	};
+};
+
+&spi1_sleep {
+	group1 {
+		psels = <NRF_PSEL(SPIM_SCK, 0, 6)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 15)>,
+				<NRF_PSEL(SPIM_MISO, 0, 7)>;
+		low-power-enable;
+	};
+};

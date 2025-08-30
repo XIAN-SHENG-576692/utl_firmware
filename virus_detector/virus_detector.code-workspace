@@ -27,7 +27,19 @@
 			"dk_buttons_and_leds.h": "c",
 			"solenoid_valve_init.h": "c",
 			"fan_init.h": "c",
-			"solenoid_valve.h": "c"
+			"solenoid_valve.h": "c",
+			"ad5940_port_intc0_impl_zephyr.h": "c",
+			"ad5940_main.h": "c",
+			"ad5940.h": "c",
+			"utl_ad5940_temperature_parameters.h": "c",
+			"ad5940_electrochemical_dpv_function.h": "c",
+			"ad5940_irq_handler.h": "c",
+			"ble_simple.h": "c",
+			"uart.h": "c",
+			"devicetree.h": "c",
+			"kernel.h": "c",
+			"stdint.h": "c",
+			"kernel_sleep.h": "c"
 		}
 	}
 }

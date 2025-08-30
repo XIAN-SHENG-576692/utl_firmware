@@ -17,7 +17,7 @@ extern "C"
  * @return The resistance value (in ohms) of the resistor connected between 
  *         the RCAL0 pin and the RCAL1 pin.
  */
-#define AD5940_EXTERNAL_fRcal 10000.0    // Referring to our circuit, We connect a 10K ohm resistor between the RCAL0 pin and the RCAL1 pin.
+#define AD5940_EXTERNAL_fRcal 1000.0    // Referring to our circuit, We connect a 10K ohm resistor between the RCAL0 pin and the RCAL1 pin.
 
 /**
  * Retrieves the resistance value of the HSRTIA (High-Speed RTIA).

@@ -7,9 +7,12 @@ static K_CONDVAR_DEFINE(_condvar);
 
 void ad5940_afeintc0_lock_init(void)
 {
-    k_mutex_init(&_mutex);
-    k_condvar_init(&_condvar);
-    return;
+    int err = 0;
+    err = k_mutex_init(&_mutex);
+    if(err) return err;
+    err = k_condvar_init(&_condvar);
+    if(err) return err;
+    return 0;
 }
 
 void ad5940_afeintc0_lock_boardcast(void)

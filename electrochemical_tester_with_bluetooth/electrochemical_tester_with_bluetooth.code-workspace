@@ -99,7 +99,14 @@
 			"ad5940_electrochemical_utils_struct.h": "c",
 			"ad5940_electrochemical_utils_sop.h": "c",
 			"ad5940_electrochemical_utils_electrode_routing.h": "c",
-			"stdlib.h": "c"
+			"stdlib.h": "c",
+			"ad5940_port_gpio_impl_zephyr.h": "c",
+			"gpio_debounce.h": "c",
+			"ad5940_gpio_impl_zephyr.h": "c",
+			"ad5940_pins_config_impl_zephyr.h": "c",
+			"ad5940_intc1_lock_impl_zephyr.h": "c",
+			"watchdog0.h": "c",
+			"ad5940_utils_adc.h": "c"
 		}
 	}
 }

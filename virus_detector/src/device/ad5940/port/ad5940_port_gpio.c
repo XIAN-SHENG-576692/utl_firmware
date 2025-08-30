@@ -2,9 +2,13 @@
 
 #include "driver_gpio_impl_zephyr.h"
 
-const struct gpio_dt_spec ad5940_gpio7 = GPIO_DT_SPEC_GET(
+gpio_debounce_ctx_t ad5940_gpio0_ctx;
+const struct gpio_dt_spec ad5940_gpio0_dt = GPIO_DT_SPEC_GET(
     ZEPHYR_USER_PATH,
-    ad5940_gpio7_gpios
+    ad5940_gpio0_gpios
 );
 
-gpio_debounce_ctx_t ad5940_gpio7_ctx;
+const struct gpio_dt_spec ad5940_reset_dt = GPIO_DT_SPEC_GET(
+	ZEPHYR_USER_PATH,
+	ad5940_reset_gpios
+);

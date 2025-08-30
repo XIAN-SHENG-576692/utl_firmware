@@ -44,6 +44,7 @@ target_sources(app PRIVATE
   ./src/device/fan/fan.c
   ./src/device/pump/pump.c
   ./src/device/solenoid_valve/solenoid_valve.c
+  ./src/uart.c
 )
 
 # Include UART ASYNC API adapter if configured
@@ -52,6 +53,7 @@ target_sources_ifdef(CONFIG_BT_NUS_UART_ASYNC_ADAPTER app PRIVATE
 )
 
 target_include_directories(app PRIVATE
+  ./src
   ./src/application
   ./src/device
   ./src/driver

@@ -17,7 +17,18 @@ extern "C"
  * @return The resistance value (in ohms) of the resistor connected between 
  *         the RCAL0 pin and the RCAL1 pin.
  */
-#define AD5940_EXTERNAL_fRcal 10000.0    // Referring to our circuit, We connect a 10K ohm resistor between the RCAL0 pin and the RCAL1 pin.
+#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+#define AD5940_EXTERNAL_fRcal 1.0e3
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL)
+#define AD5940_EXTERNAL_fRcal 10000.0
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+#define AD5940_EXTERNAL_fRcal 1.0e4
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_3)
+#define AD5940_EXTERNAL_fRcal 1.0e4
+#endif
 
 /**
  * Retrieves the resistance value of the HSRTIA (High-Speed RTIA).

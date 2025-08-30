@@ -13,15 +13,12 @@ target_sources(app PRIVATE
   src/main.c
 )
 
-# Include UART ASYNC API adapter
-target_sources_ifdef(CONFIG_BT_NUS_UART_ASYNC_ADAPTER app PRIVATE
-  src/uart_async_adapter.c
-)
-
 # NORDIC SDK APP END
 
 zephyr_library_include_directories(.)
 
-set(UTILITY_DIR ../utility)
-add_subdirectory(${UTILITY_DIR}/ble/ble_simple ble_simple)
-add_subdirectory(${UTILITY_DIR}/kernel_sleep kernel_sleep)
+set(UTILS_DIR ../../utils)
+add_subdirectory(${UTILS_DIR}/ble/ble_simple ble_simple)
+target_link_libraries(app PRIVATE ble_simple)
+add_subdirectory(${UTILS_DIR}/kernel_sleep kernel_sleep)
+target_link_libraries(app PRIVATE kernel_sleep)

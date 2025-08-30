@@ -15,5 +15,8 @@
         "ad5940_port_intc1_impl_zephyr.h": "c",
         "ad5940_main.h": "c",
         "types.h": "c"
-    }
+    },
+    "github.copilot.enable": true,                 // 全域啟用 Copilot（不適用純文字檔）
+    "github.copilot.editor.enableAutoCompletions": true, // 啟用 inline 自動補全
+    "github.copilot.selectedCompletionModel": "gpt‑4o‑copilot", // （可選）使用 GPT‑4o 模型，可透過 Ctrl+Shift+P → “Copilot: Change Completion Model” 進行切換 :contentReference[oaicite:5]{index=5}
 }

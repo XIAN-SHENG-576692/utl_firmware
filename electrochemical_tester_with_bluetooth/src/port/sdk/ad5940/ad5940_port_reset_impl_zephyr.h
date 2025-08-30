@@ -5,7 +5,9 @@ extern "C"
 {
 #endif
 
-int AD5940_Rst_impl_zephyr_init(void);
+#include <zephyr/drivers/gpio.h>
+
+int AD5940_Rst_impl_zephyr_init(const struct gpio_dt_spec *const dt);
 
 #ifdef __cplusplus
 }

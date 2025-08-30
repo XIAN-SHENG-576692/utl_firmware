@@ -12,7 +12,7 @@ extern "C"
 #define ADC_SAMPLE_UNIT 1
 
 // Allocate sufficient buffer size to prevent FIFO overflow.
-#define FIFO_BUFFER_SIZE (ADC_SAMPLE_UNIT * 5)
+#define FIFO_BUFFER_SIZE (ADC_SAMPLE_UNIT * 50)
 
 typedef struct
 {

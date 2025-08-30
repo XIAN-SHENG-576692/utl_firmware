@@ -1,0 +1,17 @@
+source "Kconfig.zephyr"
+
+menu "Nordic GPIO sample"
+
+config IO_3V3
+    bool "3V3"
+    default n
+
+config BOARD_PRO_MICRO
+    bool "nRF52840 Pro Micro"
+    default n
+
+config BOARD_DK_PCA10056
+    bool "nRF52840 Pro Micro"
+    default n
+
+endmenu

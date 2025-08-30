@@ -32,6 +32,9 @@ static LOG_MODULE_REGISTER(LOG_MODULE_NAME);
 #include "ad5940_intc0_lock_impl_zephyr.h"
 #include "ad5940_intc0_lock.h"
 
+#include "ad5940_intc1_lock_impl_zephyr.h"
+#include "ad5940_intc1_lock.h"
+
 #include "ad5940_main.h"
 
 #define AD5940_CONTROLLER_BUFFER_SIZE 1000
@@ -57,10 +60,22 @@ static AD5940_ClockConfig ad5940_clockConfig;
 static float ad5940_lfoscFrequency;
 
 // Our circuit use it.
+#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+#define MAIN_AD5940_HSTIARTIA HSTIARTIA_1K
+#define MAIN_AD5940_LPTIARTIA LPTIARTIA_1K
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL)
 #define MAIN_AD5940_HSTIARTIA HSTIARTIA_10K
+#define MAIN_AD5940_LPTIARTIA LPTIARTIA_10K
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+#define MAIN_AD5940_HSTIARTIA HSTIARTIA_1K
+#define MAIN_AD5940_LPTIARTIA LPTIARTIA_1K
+#endif
 
 static AD5940_ELECTROCHEMICAL_CALIBRATION_PARAMETERS ad5940_electrochemical_calibration_parameters = {
 	.HstiaRtiaSel = MAIN_AD5940_HSTIARTIA,
+	.LpTiaRtia = MAIN_AD5940_LPTIARTIA,
 
 	// UTL parameters
 	.ADCRefVolt = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCRefVolt,
@@ -81,7 +96,6 @@ static AD5940_ELECTROCHEMICAL_CALIBRATION_PARAMETERS ad5940_electrochemical_cali
 	.HstiaDeRtia = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_HstiaDeRtia,
 	.LpAmpPwrMod = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_LpAmpPwrMod,
 	.LpAmpSel = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_LpAmpSel,
-	.LpTiaRtia = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_LpTiaRtia,
 	.bWithCtia = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_bWithCtia,
 };
 
@@ -114,7 +128,12 @@ uint8_t AD5940_TASK_ADC_read_heartbeat(void)
 
 int AD5940_TASK_ADC_wait_ad5940_intc_triggered(void)
 {
+	#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
 	return ad5940_intc0_lock_wait();
+	#endif
+	#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+	return ad5940_intc1_lock_wait();
+	#endif
 }
 
 static AD5940_TASK_ADC_CFG ad5940_task_adc_cfg = {
@@ -126,6 +145,23 @@ static AD5940_TASK_ADC_CFG ad5940_task_adc_cfg = {
 
 // Command
 #include "ad5940_task_command.h"
+
+#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_BIAS -0.0003
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_FACTOR 1.014284506804159
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL)
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_BIAS -0.000282
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_FACTOR 1.021104528768769
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K)
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_BIAS -0.000282
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_FACTOR 1.001246473706915
+#endif
+#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_BIAS -0.000282
+#define MAIN_AD5940_LPDAC_POTENTIAL_CAL_FACTOR 1.000826995420553
+#endif
 
 static k_tid_t ad5940_task_command_tid;
 static struct k_thread ad5940_task_command_thread;
@@ -155,6 +191,11 @@ AD5940_TASK_COMMAND_CFG ad5940_task_command_cfg = {
 		// - ADCRate
 		.electrochemical = {
 			.HstiaRtiaSel = MAIN_AD5940_HSTIARTIA,
+			.LpTiaRtia = MAIN_AD5940_LPTIARTIA,
+
+			.lpdac_potential_cal_bias = MAIN_AD5940_LPDAC_POTENTIAL_CAL_BIAS,
+			.lpdac_potential_cal_factor = MAIN_AD5940_LPDAC_POTENTIAL_CAL_FACTOR,
+
 			.ADCRefVolt = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCRefVolt,
 			.ADCPga = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCPga,
 			.ADCSinc2Osr = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCSinc2Osr,
@@ -163,7 +204,6 @@ AD5940_TASK_COMMAND_CFG ad5940_task_command_cfg = {
 			.DftSrc = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_DftSrc,
 			.HanWinEn = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_HanWinEn,
 			.LpAmpPwrMod = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_LpAmpPwrMod,
-			.LpTiaRtia = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_LpTiaRtia,
 
 			.ADCAvgNum = UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCAvgNum,
 
@@ -215,7 +255,6 @@ uint8_t COMMAND_RECEIVER_read_heartbeat(void)
     return atomic_load(&COMMAND_RECEIVER_heartbeat_count);
 }
 
-static atomic_uint_fast32_t entity_id = 0;
 int COMMAND_RECEIVER_wait_command_received(
     COMMAND_RECEIVER_START *const start
 ) 
@@ -245,8 +284,6 @@ int COMMAND_RECEIVER_wait_command_received(
 	case COMMAND_RECEIVER_START_TYPE_ELECTROCHEMICAL_DPV:
 		uint8_t *p0 = ble_packet_buffer + 2;
 		uint8_t *p1 = p0;
-		atomic_store(&entity_id, *((uint32_t *) p1));
-		p1 += sizeof(entity_id);
 		memcpy(&start->param.electrochemical.parameters, p1, sizeof(start->param.electrochemical.parameters));
 		p1 += sizeof(start->param.electrochemical.parameters);
 		memcpy(&start->param.electrochemical.routing, p1, sizeof(start->param.electrochemical.routing));
@@ -298,7 +335,7 @@ int AD5940_ADC_SENDER_run(void)
 {
 	int err;
 	AD5940_TASK_ADC_RESULT result;
-	#define AD5940_ADC_SENDER_LENGTH (1 + sizeof(entity_id) + 1 + sizeof(result.adc_data_index) + sizeof(result.fifo_buffer[0]))
+	#define AD5940_ADC_SENDER_LENGTH (1 + 1 + sizeof(result.adc_data_index) + sizeof(result.fifo_buffer[0]))
 	uint8_t ble_packet[AD5940_ADC_SENDER_LENGTH];
 	ble_packet[0] = 0x02;
 	for(;;)
@@ -309,10 +346,6 @@ int AD5940_ADC_SENDER_run(void)
 		if(!BLE_SIMPLE_is_connected()) continue;
 
 		uint8_t *p = ble_packet + 1;
-
-		uint_fast32_t id = atomic_load(&entity_id);
-		memcpy(p, &id, sizeof(id));
-		p += sizeof(id);
 
 		uint8_t flag = (uint8_t) result.flag;
 		memcpy(p, &flag, sizeof(flag));
@@ -337,7 +370,18 @@ int AD5940_ADC_SENDER_run(void)
 		{
 			AD5940_convert_adc_to_current(
 				result.fifo_buffer[0],
+				#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
 				&ad5940_task_command_cfg.param.electrochemical.hsrtia_calibration_result,
+				#endif
+				#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL)
+				&ad5940_task_command_cfg.param.electrochemical.hsrtia_calibration_result,
+				#endif
+				#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K)
+				&ad5940_task_command_cfg.param.electrochemical.lprtia_calibration_result,
+				#endif
+				#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+				&ad5940_task_command_cfg.param.electrochemical.hsrtia_calibration_result,
+				#endif
 				UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCPga,
 				UTL_AD5940_ELECTROCHEMICAL_PARAMETERS_ADCRefVolt,
 				(float*) p
@@ -390,26 +434,57 @@ int WDT_update_checker(
 	return 0;
 }
 
+#include "ad5940_pins_config_impl_zephyr.h"
+
 int main(void)
 {
 	int err = 0;
 	{
+		#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
 		err = ad5940_intc0_lock_init_impl_zephyr();
 		if (err) return err;
 
-		err = AD5940_intc0_impl_zephyr_init(ad5940_intc0_lock_boardcast_impl_zephyr);
+		err = AD5940_intc0_impl_zephyr_init(
+			&ad5940_gpio0_ctx,
+			&ad5940_gpio0_dt,
+			ad5940_intc0_lock_boardcast_impl_zephyr
+		);
 		if (err) return err;
-		err = AD5940_intc1_impl_zephyr_init();
+		#endif
+
+		#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+		err = ad5940_intc1_lock_init_impl_zephyr();
 		if (err) return err;
-		err = AD5940_Rst_impl_zephyr_init();
+		err = AD5940_intc1_impl_zephyr_init(
+			&ad5940_gpio7_ctx,
+			&ad5940_gpio7_dt,
+			ad5940_intc1_lock_boardcast_impl_zephyr
+		);
 		if (err) return err;
-		err = AD5940_spi_impl_zephyr_init();
+		#endif
+
+		#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+		err = AD5940_Rst_impl_zephyr_init(&ad5940_reset_dt);
+		if (err) return err;
+		#endif
+
+		err = AD5940_spi_impl_zephyr_init(
+			&spi_1_cfg,
+			&spi_1_done_sig,
+			spi_1_device,
+			&spi_1_cs
+		);
 		if (err) return err;
 	
 		err = AD5940_MAIN_init(
 			ad5940_controller_buffer,
 			AD5940_CONTROLLER_BUFFER_SIZE,
-			2
+			#if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+			AD5940_MAIN_INIT_RESET_OPTION_HARDWARE_RESET
+			#endif
+			#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+			AD5940_MAIN_INIT_RESET_OPTION_SOFTWARE_RESET
+			#endif
 		);
 		if (err) return err;
 	

@@ -40,7 +40,7 @@ typedef struct
     AD5940_ELECTROCHEMICAL_HSTIACfg_Type _utility_HSTIACfg_Type;
     AD5940_ELECTROCHEMICAL_DSPCfg_Type _utility_DSPCfg_Type;
 
-    AD5940_ELECTROCHEMICAL_RUN_CONFIG run_config;
+    AD5940_ELECTROCHEMICAL_RUN_CONFIG run_cfg;
     AD5940_ELECTROCHEMICAL_LPDAC_TO_LPTIA_CONFIG lpdac_to_lptia_config;
     AD5940_ELECTROCHEMICAL_LPDAC_TO_HSTIA_CONFIG lpdac_to_hstia_config;
     AD5940_ELECTROCHEMICAL_HSDAC_TO_HSTIA_CONFIG hsdac_to_hstia_config;
@@ -73,6 +73,8 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
 
     _param.electrochemical._utility_LPPACfg_Type = (AD5940_ELECTROCHEMICAL_LPDACfg_Type) {
         .LpAmpPwrMod = _cfg->param.electrochemical.LpAmpPwrMod,
+        .potential_cal_bias = _cfg->param.electrochemical.lpdac_potential_cal_bias,
+        .potential_cal_factor = _cfg->param.electrochemical.lpdac_potential_cal_factor,
     };
 
     _param.electrochemical._utility_LPTIACfg_Type = (AD5940_ELECTROCHEMICAL_LPTIACfg_Type) {
@@ -113,13 +115,15 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
         .StatCfg = {0},
     };
 
-    _param.electrochemical.run_config = (AD5940_ELECTROCHEMICAL_RUN_CONFIG) {
+    _param.electrochemical.run_cfg = (AD5940_ELECTROCHEMICAL_RUN_CONFIG) {
         .agpio_cfg = &_cfg->param.common.agpio_cfg,
         .clock_cfg = &_cfg->param.electrochemical.clockConfig,
         .LFOSCClkFreq = _cfg->param.electrochemical.lfoscFrequency,
         .DataType = _cfg->param.electrochemical.DataType,
         .FifoSrc = _cfg->param.electrochemical.FifoSrc,
         .FifoThresh = ADC_SAMPLE_UNIT,
+        .FIFOSize = FIFOSIZE_2KB,
+        .SeqMemSize = SEQMEMSIZE_4KB,
     };
 
     _param.electrochemical.lpdac_to_lptia_config = (AD5940_ELECTROCHEMICAL_LPDAC_TO_LPTIA_CONFIG) {
@@ -166,6 +170,8 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
             .clock_cfg = &_cfg->param.electrochemical.clockConfig,
             .FIFO_thresh = ADC_SAMPLE_UNIT,
             .LFOSC_frequency = _cfg->param.electrochemical.lfoscFrequency,
+            .FIFOSize = FIFOSIZE_2KB,
+            .SeqMemSize = SEQMEMSIZE_4KB,
         },
     };
 
@@ -194,8 +200,6 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
         {
         case AD5940_TASK_TYPE_TEMPERATURE:
         {
-            _param.temperature.parameters.sampling_interval = measurement_param.param.temperature.sampling_interval;
-            _param.temperature.parameters.TEMPSENS = measurement_param.param.temperature.TEMPSENS;
             AD5940_TEMPERATURE_START_CONFIG _config = {
                 .analog_cfg = &_param.temperature.analog_cfg,
                 .parameters = &_param.temperature.parameters,
@@ -207,7 +211,7 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
             if(err != AD5940ERR_OK) return err;
             AD5940_TASK_ADC_reset(
                 AD5940_TASK_ADC_RESULT_FLAG_TEMPERATURE,
-                (uint16_t) round(measurement_param.param.temperature.sampling_time / measurement_param.param.temperature.sampling_interval)
+                (uint16_t) (round(measurement_param.param.temperature.sampling_time / measurement_param.param.temperature.sampling_interval))
             );
             break;
         }
@@ -215,7 +219,7 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
         {
             AD5940_ELECTROCHEMICAL_CA_CONFIG _config = {
                 .parameters = &measurement_param.param.electrochemical.parameters.ca.ad5940_parameters,
-                .run = &_param.electrochemical.run_config,
+                .run_cfg = &_param.electrochemical.run_cfg,
                 .path_type = 1,
                 .path.lpdac_to_hstia = &_param.electrochemical.lpdac_to_hstia_config,
             };
@@ -224,6 +228,18 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
                 &_config
             );
             if(err != AD5940ERR_OK) return err;
+
+            // AD5940_ELECTROCHEMICAL_CA_CONFIG _config = {
+            //     .parameters = &measurement_param.param.electrochemical.parameters.ca.ad5940_parameters,
+            //     .run_cfg = &_param.electrochemical.run_cfg,
+            //     .path_type = 0,
+            //     .path.lpdac_to_lptia = &_param.electrochemical.lpdac_to_lptia_config,
+            // };
+
+            // err = AD5940_ELECTROCHEMICAL_CA_start(
+            //     &_config
+            // );
+            // if(err != AD5940ERR_OK) return err;
 
             // ADC length
             #define CA_FIFO_THRESH(t_interval, t_run) (round(t_run / t_interval) + 1)
@@ -239,11 +255,17 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
         }
         case AD5940_TASK_TYPE_ELECTROCHEMICAL_CV: 
         {
+            // AD5940_ELECTROCHEMICAL_CV_CONFIG _config = {
+            //     .parameters = &measurement_param.param.electrochemical.parameters.cv.ad5940_parameters,
+            //     .run_cfg = &_param.electrochemical.run_cfg,
+            //     .path_type = 1,
+            //     .path.lpdac_to_hstia = &_param.electrochemical.lpdac_to_hstia_config,
+            // };
             AD5940_ELECTROCHEMICAL_CV_CONFIG _config = {
                 .parameters = &measurement_param.param.electrochemical.parameters.cv.ad5940_parameters,
-                .run = &_param.electrochemical.run_config,
-                .path_type = 1,
-                .path.lpdac_to_hstia = &_param.electrochemical.lpdac_to_hstia_config,
+                .run_cfg = &_param.electrochemical.run_cfg,
+                .path_type = 0,
+                .path.lpdac_to_lptia = &_param.electrochemical.lpdac_to_lptia_config,
             };
 
             err = AD5940_ELECTROCHEMICAL_CV_start(
@@ -266,11 +288,17 @@ AD5940Err AD5940_TASK_COMMAND_run(AD5940_TASK_COMMAND_CFG *const cfg)
         }
         case AD5940_TASK_TYPE_ELECTROCHEMICAL_DPV: 
         {
+            // AD5940_ELECTROCHEMICAL_DPV_CONFIG _config = {
+            //     .parameters = &measurement_param.param.electrochemical.parameters.dpv.ad5940_parameters,
+            //     .run_cfg = &_param.electrochemical.run_cfg,
+            //     .path_type = 1,
+            //     .path.lpdac_to_hstia = &_param.electrochemical.lpdac_to_hstia_config,
+            // };
             AD5940_ELECTROCHEMICAL_DPV_CONFIG _config = {
                 .parameters = &measurement_param.param.electrochemical.parameters.dpv.ad5940_parameters,
-                .run = &_param.electrochemical.run_config,
-                .path_type = 1,
-                .path.lpdac_to_hstia = &_param.electrochemical.lpdac_to_hstia_config,
+                .run_cfg = &_param.electrochemical.run_cfg,
+                .path_type = 0,
+                .path.lpdac_to_lptia = &_param.electrochemical.lpdac_to_lptia_config,
             };
 
             err = AD5940_ELECTROCHEMICAL_DPV_start(

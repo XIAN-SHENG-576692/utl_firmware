@@ -1,8 +1,31 @@
 {
 	"folders": [
 		{
+			"name": "ble_simple_test",
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"files.associations": {
+			"kernel_sleep_impl_zephyr.h": "c"
+		},
+		"nrf-connect.debugging.bindings": {
+			"${workspaceFolder}/build": "Launch build"
+		},
+		"nrf-connect.applications": [
+			"${workspaceFolder:ble_simple_test}"
+		]
+	},
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				"type": "nrf-connect",
+				"request": "launch",
+				"name": "Launch build",
+				"config": "${workspaceFolder}/build",
+				"runToEntryPoint": "main"
+			}
+		]
+	}
 }

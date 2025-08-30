@@ -76,6 +76,9 @@ typedef struct
         fImpPol_Type lprtia_calibration_result;
         fImpPol_Type hsrtia_calibration_result;
 
+        float lpdac_potential_cal_factor;
+        float lpdac_potential_cal_bias;
+
         // /**
         //  * Refer to pages 50 and 52 of the datasheet.
         //  * @ref HSTIARTIA_Const

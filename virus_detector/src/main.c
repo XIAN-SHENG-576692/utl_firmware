@@ -42,6 +42,17 @@ int main(void)
 {
 	int err = 0;
 
+	if ((NRF_UICR->REGOUT0 & UICR_REGOUT0_VOUT_Msk) 
+		!= (UICR_REGOUT0_VOUT_3V0 << UICR_REGOUT0_VOUT_Pos)) {
+		NRF_NVMC->CONFIG = NVMC_CONFIG_WEN_Wen << NVMC_CONFIG_WEN_Pos;
+		while (NRF_NVMC->READY == NVMC_READY_READY_Busy);
+		NRF_UICR->REGOUT0 = (NRF_UICR->REGOUT0 & ~((uint32_t)UICR_REGOUT0_VOUT_Msk))
+						| (UICR_REGOUT0_VOUT_3V0 << UICR_REGOUT0_VOUT_Pos);
+		NRF_NVMC->CONFIG = NVMC_CONFIG_WEN_Ren << NVMC_CONFIG_WEN_Pos;
+		while (NRF_NVMC->READY == NVMC_READY_READY_Busy);
+		NVIC_SystemReset(); // 重啟讓設定位生效
+	}
+
 	// err = AD5940_intc0_impl_zephyr_init();
 	// if (err) return err;
 	// err = AD5940_intc1_impl_zephyr_init();
@@ -66,9 +77,16 @@ int main(void)
 	err = Solenoid_Valve_init();
 	if(err) return err;
 
-	Fan_toggle();
-	Pump_toggle();
 	Solenoid_Valve_toggle();
+	KERNEL_SLEEP_m(1);
+	Solenoid_Valve_toggle();
+	Pump_toggle();
+	KERNEL_SLEEP_m(10);
+	Pump_toggle();
+
+	// Fan_toggle();
+	// Pump_toggle();
+	// Solenoid_Valve_toggle();
 
 	// KERNEL_SLEEP_ms(10000);
 	// Fan_toggle();

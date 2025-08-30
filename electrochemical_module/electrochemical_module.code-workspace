@@ -1,0 +1,50 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../utils"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"ad5940_irq_handler.h": "c",
+			"uart_async_adapter.h": "c",
+			"ad5940_utils_fifo.h": "c",
+			"ad5940_utils.h": "c",
+			"ad5940.h": "c",
+			"ad5940_seq.h": "c",
+			"ad5940_port_intc0_impl_zephyr.h": "c",
+			"watchdog0.h": "c",
+			"ad5940_port_spi_impl_zephyr.h": "c",
+			"ad5940_intc0_lock.h": "c",
+			"ad5940_port_reset_impl_zephyr.h": "c",
+			"ad5940_pins_config_impl_zephyr.h": "c",
+			"ble_simple_impl_zephyr.h": "c",
+			"bit": "c",
+			"compare": "c",
+			"cstddef": "c",
+			"string": "c",
+			"limits": "c",
+			"memory": "c",
+			"new": "c",
+			"functional": "c",
+			"atomic": "c",
+			"random": "cpp",
+			"ad5940_volt.h": "c",
+			"system_error": "c",
+			"uart.h": "c",
+			"device.h": "c",
+			"uart0.h": "c",
+			"log.h": "c",
+			"ad5940_isr.h": "c",
+			"array": "c",
+			"ratio": "c",
+			"tuple": "c",
+			"type_traits": "c",
+			"utility": "c",
+			"ad5940_app_recommand.h": "c"
+		}
+	}
+}

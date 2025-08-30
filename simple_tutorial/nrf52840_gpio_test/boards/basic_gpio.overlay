@@ -32,6 +32,7 @@
 &button1 { status = "disabled"; };
 &button2 { status = "disabled"; };
 &button3 { status = "disabled"; };
+&nrf_radio_fem  { status = "disabled"; };
 
 // &gpiote { status = "disabled"; };
 
@@ -54,13 +55,13 @@
 		p014-gpios = <&gpio0 14 0>;
 		p015-gpios = <&gpio0 15 0>;
 		p016-gpios = <&gpio0 16 0>;
-		// p017-gpios = <&gpio0 17 0>;
-		// p018-gpios = <&gpio0 18 0>;
-		// p019-gpios = <&gpio0 19 0>;
-		// p020-gpios = <&gpio0 20 0>;
-		// p021-gpios = <&gpio0 21 0>;
-		// p022-gpios = <&gpio0 22 0>;
-		// p023-gpios = <&gpio0 23 0>;
+		p017-gpios = <&gpio0 17 0>;
+		p018-gpios = <&gpio0 18 0>;
+		p019-gpios = <&gpio0 19 0>;
+		p020-gpios = <&gpio0 20 0>;
+		p021-gpios = <&gpio0 21 0>;
+		p022-gpios = <&gpio0 22 0>;
+		p023-gpios = <&gpio0 23 0>;
 		p024-gpios = <&gpio0 24 0>;
 		p025-gpios = <&gpio0 25 0>;
 		p026-gpios = <&gpio0 26 0>;

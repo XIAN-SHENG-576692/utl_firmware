@@ -17,8 +17,8 @@
 
 #include <zephyr/logging/log.h>
 
-#include "ble_simple_impl_nrf.h"
-#include "kernel_sleep.h"
+#include "ble_simple_impl_zephyr.h"
+#include "kernel_sleep_impl_zephyr.h"
 
 #define LOG_MODULE_NAME peripheral_uart
 LOG_MODULE_REGISTER(LOG_MODULE_NAME);
@@ -30,8 +30,8 @@ LOG_MODULE_REGISTER(LOG_MODULE_NAME);
 #define BLE_TEST_THREAD_PRIORITY 7
 
 #define BLE_PACKET_MAX_LENGTH 300
-uint8_t ble_packet[BLE_PACKET_MAX_LENGTH]; 
-uint16_t ble_packet_length; 
+static uint8_t ble_packet[BLE_PACKET_MAX_LENGTH]; 
+static uint16_t ble_packet_length; 
 
 static void error(void)
 {
@@ -83,8 +83,8 @@ static void ble_test_thread(void)
 		if(error) continue;
 
 		error = BLE_SIMPLE_read_packet(
-			ble_packet, 
 			BLE_PACKET_MAX_LENGTH,
+			ble_packet, 
 			&ble_packet_length
 		);
 		if(error) continue;

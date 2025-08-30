@@ -37,6 +37,7 @@ AD5940Err ad5940_electrochemical_calibration(
 		if(error) return error;
 	}
 
+	#if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL) || defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
 	// cal LPTIA
 	{
 		LPTIAOffsetCal_Type LPTIAOffsetCal;
@@ -51,7 +52,8 @@ AD5940Err ad5940_electrochemical_calibration(
 			.LpAmpSel = parameters->LpAmpSel,
 			.LpDacVzeroMux = LPDACVZERO_12BIT,
 			.LpTiaRtia = parameters->LpTiaRtia,
-			.LpTiaSW = LPTIASW(5) | LPTIASW(9),
+			// .LpTiaSW = LPTIASW(5) | LPTIASW(9),
+			.LpTiaSW = 0,
 			.SettleTime10us = parameters->SettleTime10us,
 			.SysClkFreq = parameters->clockConfig.SysClkFreq,
 			.TimeOut10us = parameters->TimeOut10us,
@@ -59,6 +61,7 @@ AD5940Err ad5940_electrochemical_calibration(
 		error = AD5940_LPTIAOffsetCal(&LPTIAOffsetCal);
 		if(error) return error;
 	}
+	#endif
 
 	{
 		LPRTIACal_Type LPRTIACal;
@@ -84,10 +87,24 @@ AD5940Err ad5940_electrochemical_calibration(
 			&LPRTIACal, 
 			&results->lprtia_calibration_result
 		);
-		results->lprtia_calibration_result = (fImpPol_Type) {
-			.Magnitude = 1e4,
-			.Phase = 0,
-		};
+		// #if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+		// results->lprtia_calibration_result = (fImpPol_Type) {
+		// 	.Magnitude = 1e3,
+		// 	.Phase = 0,
+		// };
+		// #endif
+		// #if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL)
+		// results->lprtia_calibration_result = (fImpPol_Type) {
+		// 	.Magnitude = 1e3,
+		// 	.Phase = 0,
+		// };
+		// #endif
+		// #if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+		// results->lprtia_calibration_result = (fImpPol_Type) {
+		// 	.Magnitude = 1.08844e3,
+		// 	.Phase = 0,
+		// };
+		// #endif
 		if(error) return error;
 	}
 
@@ -119,10 +136,24 @@ AD5940Err ad5940_electrochemical_calibration(
 			&HSRTIACal, 
 			&results->hsrtia_calibration_result
 		);
-		results->hsrtia_calibration_result = (fImpPol_Type) {
-			.Magnitude = 1e4,
-			.Phase = 0,
-		};
+		// #if defined(CONFIG_FARADAY_CAGE) || defined(CONFIG_VIRUS_DETECTOR) || defined(CONFIG_PRO_MICRO)
+		// results->hsrtia_calibration_result = (fImpPol_Type) {
+		// 	.Magnitude = 1.08712e3,
+		// 	.Phase = 0,
+		// };
+		// #endif
+		// #if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL)
+		// results->hsrtia_calibration_result = (fImpPol_Type) {
+		// 	.Magnitude = 1.122e4,
+		// 	.Phase = 0,
+		// };
+		// #endif
+		// #if defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_LPTIA_RTIA1K) || defined(CONFIG_ALL_IN_ONE_JOHNNY_OVAL_2_LPDAC_TO_HSTIA_RTIA1K)
+		// results->hsrtia_calibration_result = (fImpPol_Type) {
+		// 	.Magnitude = 1.08844e3,
+		// 	.Phase = 0,
+		// };
+		// #endif
 		if(error) return error;
 	}
 

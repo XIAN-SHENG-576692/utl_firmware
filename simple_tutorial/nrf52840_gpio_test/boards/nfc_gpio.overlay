@@ -1,0 +1,10 @@
+&uicr {
+    nfct-pins-as-gpios;
+};
+
+/ {
+	zephyr,user {
+		p009-gpios = <&gpio0 9 0>;
+		p010-gpios = <&gpio0 10 0>;
+	};
+};

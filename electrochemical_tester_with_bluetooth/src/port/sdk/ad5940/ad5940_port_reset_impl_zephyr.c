@@ -4,33 +4,31 @@
 #include <zephyr/drivers/gpio.h>
 #include "driver_gpio_impl_zephyr.h"
 
-// static const struct gpio_dt_spec gpio_dt = GPIO_DT_SPEC_GET(
-// 	ZEPHYR_USER_PATH, 
-// 	ad5940_reset_gpios
-// );
+static const struct gpio_dt_spec *_dt;
 
-int AD5940_Rst_impl_zephyr_init(void)
+int AD5940_Rst_impl_zephyr_init(const struct gpio_dt_spec *const dt)
 {
-    // int err;
+    int err;
 
-	// err = gpio_pin_configure_dt(&gpio_dt, GPIO_OUTPUT_ACTIVE);
-	// if (err < 0) {
-	// 	return 0;
-	// }
+	err = gpio_pin_configure_dt(dt, GPIO_OUTPUT_ACTIVE);
+	if (err < 0) {
+		return 0;
+	}
+	_dt = dt;
 
-    // return err;
-
-	return 0;
+    return err;
 }
 
 void AD5940_RstSet(void)
 {
-    // gpio_pin_set_dt(&gpio_dt, 1);
+	if(_dt == NULL) return;
+    gpio_pin_set_dt(_dt, 1);
 	return;
 }
 
 void AD5940_RstClr(void)
 {
-    // gpio_pin_set_dt(&gpio_dt, 0);
+	if(_dt == NULL) return;
+    gpio_pin_set_dt(_dt, 0);
 	return;
 }

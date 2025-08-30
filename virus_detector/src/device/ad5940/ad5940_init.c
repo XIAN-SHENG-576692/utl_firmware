@@ -17,7 +17,8 @@ AD5940Err ad5940_init(void)
 
 	err = AD5940_MAIN_init(
 		ad5940_seq_gen_buff,
-		AD5940_SEQ_GEN_BUFF
+		AD5940_SEQ_GEN_BUFF,
+		1
 	);
 	if (err) return err;
 

@@ -28,8 +28,8 @@ target_sources(app PRIVATE
   ./src/main.c
   ./src/application/ad5940_electrochemical_calibration.c
   ./src/port/application/ad5940_intc0_lock_impl_zephyr.c
+  ./src/port/application/ad5940_intc1_lock_impl_zephyr.c
   ./src/port/sdk/ad5940/ad5940_port_delay_impl_zephyr.c
-  ./src/port/sdk/ad5940/ad5940_port_gpio_impl_zephyr.c
   ./src/port/sdk/ad5940/ad5940_port_intc0_impl_zephyr.c
   ./src/port/sdk/ad5940/ad5940_port_intc1_impl_zephyr.c
   ./src/port/sdk/ad5940/ad5940_port_reset_impl_zephyr.c
@@ -37,6 +37,7 @@ target_sources(app PRIVATE
   ./src/port/sdk/ad5940/ad5940_port_useless.c
   ./src/port/task/ad5940_task/ad5940_task_impl_zephyr.c
   ./src/port/task/command_receiver/command_receiver_impl_zephyr.c
+  ./src/resource/ad5940_pins_config_impl_zephyr.c
   ./src/resource/ad5940_hardware.c
   ./src/wdt/watchdog0.c
   ./src/task/ad5940_task/ad5940_task_adc.c

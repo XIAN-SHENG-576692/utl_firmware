@@ -8,7 +8,7 @@ source "Kconfig.zephyr"
 
 menu "Nordic UART BLE GATT service sample"
 
-source "${APPLICATION_SOURCE_DIR}/../utility/Kconfig"
+source "${APPLICATION_SOURCE_DIR}/../../utils/Kconfig"
 
 config BT_NUS_THREAD_STACK_SIZE
 	int "Thread stack size"
